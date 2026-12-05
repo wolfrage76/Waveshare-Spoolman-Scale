@@ -1,19 +1,27 @@
 {
-  "stable": "v0.8.3-w1",
-  "stable_sha256": "f97b7face240ab554a276faf4aa236f46d32263c13d34ee1bebf777615912a36",
-  "prerelease": "v0.8.3-w1",
-  "prerelease_sha256": "f97b7face240ab554a276faf4aa236f46d32263c13d34ee1bebf777615912a36",
+  "stable": "v0.9.0-w1",
+  "stable_sha256": "f4bd9708baac9c77720f387565daab776c7fd00c5767d559a07162ffc4a6b834",
+  "prerelease": "v0.9.0-w1",
+  "prerelease_sha256": "f4bd9708baac9c77720f387565daab776c7fd00c5767d559a07162ffc4a6b834",
   "url": "https://github.com/wolfrage76/Waveshare-Spoolman-Scale/releases/latest",
-  "prerelease_size": 3686256,
+  "prerelease_size": 4179136,
   "boards": {
     "waveshare-s3-lcd7": {
-      "prerelease": "v0.8.3-w1",
-      "prerelease_sha256": "8e6f45e21fdb5012c833cfe713e81a86755e6c284aeaa3bb498e975cb4946259",
-      "prerelease_size": 3647776,
-      "stable": "v0.8.3-w1",
-      "stable_sha256": "8e6f45e21fdb5012c833cfe713e81a86755e6c284aeaa3bb498e975cb4946259",
-      "stable_size": 3647776
+      "prerelease": "v0.9.0-w1",
+      "prerelease_sha256": "54a6c662b661686553c125f680177e6f9d033b98c1fdb5b3cd5414a61d22d4ce",
+      "prerelease_size": 4124976,
+      "stable": "v0.9.0-w1",
+      "stable_sha256": "54a6c662b661686553c125f680177e6f9d033b98c1fdb5b3cd5414a61d22d4ce",
+      "stable_size": 4124976
+    },
+    "guition-jc3248w535c": {
+      "prerelease": "v0.9.0-w1",
+      "prerelease_sha256": "d8efb956480253a2808340a86d9433e0ec4424db6556eafc98b6d3563d73796e",
+      "prerelease_size": 4140944,
+      "stable": "v0.9.0-w1",
+      "stable_sha256": "d8efb956480253a2808340a86d9433e0ec4424db6556eafc98b6d3563d73796e",
+      "stable_size": 4140944
     }
   },
-  "stable_size": 3686256
+  "stable_size": 4179136
 }
