@@ -172,8 +172,6 @@ static void runUpdateCheck() {
       time_t checked = time(nullptr);
       if ((uint32_t)checked > TIME_IS_SYNCED) s_persist_epoch = (uint32_t)checked;
       s_result = RES_UP_TO_DATE;
-      s_task_running = false;
-      vTaskDelete(NULL);
       return;
     }
     s_result = RES_FAIL_JSON;
