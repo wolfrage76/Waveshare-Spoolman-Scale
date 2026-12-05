@@ -66,6 +66,10 @@ bool isAmsViewOpen();
 // is only half an address, and the view is what resolved the other half.
 int amsViewPrinterId();
 
+// The name of that printer as the backend reported it, empty when the page
+// has not read one. The bay picker builds a storage location from it.
+const char* amsViewPrinterName();
+
 // The words this page uses, for another drawing of the same AMS: a unit's
 // name ("AMS 2", "AMS HT 1", the name given on the server), how it feels and
 // whether it dries ("33 %   24.5 C"), and what the printer is doing without

@@ -66,9 +66,26 @@ constexpr int8_t I2C_EXT_SCL = 44;   // UART2 connector, RXD
 constexpr int8_t PN532_RESET_WIRE = 6;
 constexpr int8_t PN532_RESET_SAFE = 6;
 
-// The library calls pinMode(INPUT) on this pin and never reads it. GPIO16 is
-// the input from the RS485 transceiver, an input already.
-constexpr int8_t PN532_IRQ_UNUSED = 16;
+// Pin 7 of the reader is this board's reset wire: the PN532's RSTPDN and the
+// PN7160's VEN. The library only sets the IRQ pin to input. GPIO16 is the
+// input from the RS485 transceiver, an input already, and the same pin the
+// library was handed before there was an IRQ to wire. There is no free GPIO
+// on a connector for a dedicated IRQ.
+constexpr int8_t NFC_VEN = 6;
+constexpr int8_t NFC_IRQ = 16;
+
+// No HX711 pins. GPIO12 and GPIO13 are the SD card's clock and data, and the
+// remaining GPIOs are the panel, the expander bus or the octal PSRAM. -1
+// makes scale_hx711.cpp leave them alone; the NAU7802 on the sensor bus is
+// the load cell on this board.
+constexpr int8_t HX711_SCK  = -1;
+constexpr int8_t HX711_DOUT = -1;
+
+// No speaker. GPIO35, GPIO36 and GPIO37 are the octal PSRAM on this module,
+// and the board has no SPK connector. -1 makes sound.cpp leave them alone.
+constexpr int8_t SPK_LRCK = -1;
+constexpr int8_t SPK_BCLK = -1;
+constexpr int8_t SPK_DOUT = -1;
 
 // The board's own bus: GT911 touch, CH422G expander, the I2C connector.
 constexpr int8_t BOARD_SDA = 8;
