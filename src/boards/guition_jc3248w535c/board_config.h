@@ -53,9 +53,24 @@ constexpr int8_t I2C_EXT_SCL = 18;
 constexpr int8_t PN532_RESET_WIRE = 6;
 constexpr int8_t PN532_RESET_SAFE = 6;
 
-// The library calls pinMode(INPUT) on this pin and never reads it. GPIO7 is
-// the next pin on the same header, IO7, and an input costs nothing there.
-constexpr int8_t PN532_IRQ_UNUSED = 7;
+// Pin 7 of the reader is this board's reset wire: the PN532's RSTPDN and the
+// PN7160's VEN. The library only sets the IRQ pin to input. GPIO7 is the next
+// pin on the same header, IO7, and an input costs nothing there.
+constexpr int8_t NFC_VEN = 6;
+constexpr int8_t NFC_IRQ = 7;
+
+// No HX711 pins. GPIO12 and GPIO13 are the SD card's clock and data, and the
+// header's other pins are the battery divider and a strapping pin. -1 makes
+// scale_hx711.cpp leave them alone; the NAU7802 on the I2C plug is the load
+// cell on this board.
+constexpr int8_t HX711_SCK  = -1;
+constexpr int8_t HX711_DOUT = -1;
+
+// No speaker. GPIO35, GPIO36 and GPIO37 are the octal PSRAM on this module.
+// -1 makes sound.cpp leave them alone.
+constexpr int8_t SPK_LRCK = -1;
+constexpr int8_t SPK_BCLK = -1;
+constexpr int8_t SPK_DOUT = -1;
 
 // The panel's own bus. Quad SPI, chip select on GPIO45, which is a strapping
 // pin and is only read at reset: the board pulls it down, and the firmware
