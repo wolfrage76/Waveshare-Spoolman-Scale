@@ -1,6 +1,7 @@
 #include "scale_hx711.h"
 
 #include <Arduino.h>
+#include <driver/gpio.h>
 
 #include "pins.h"
 
@@ -70,6 +71,9 @@ bool hx711Begin(void (*calibration_wait_cb)()) {
   // A board without a free pair for the HX711 says so with -1. pinMode on
   // those would take the SD card's clock, or a pin the panel is using.
   if (hw_pins::HX711_SCK < 0 || hw_pins::HX711_DOUT < 0) return false;
+  // Held high by hx711PowerDown() through a deep sleep, SCK would keep the
+  // chip down and the pulse below could not reach it. A no-op after power-on.
+  gpio_hold_dis((gpio_num_t)hw_pins::HX711_SCK);
   pinMode(hw_pins::HX711_DOUT, INPUT_PULLUP);
   pinMode(hw_pins::HX711_SCK, OUTPUT);
   digitalWrite(hw_pins::HX711_SCK, HIGH);
@@ -99,6 +103,16 @@ bool hx711Present() {
 }
 
 bool hx711Available() { return s_pins_set && doutLow(); }
+
+// SCK is GPIO12, an RTC pad, so gpio_hold_en() takes the RTC hold, which
+// lasts through deep sleep on its own (as the reader's pin 7 in sleep_cuts.cpp).
+bool hx711PowerDown() {
+  if (!s_pins_set) return false;
+  digitalWrite(hw_pins::HX711_SCK, HIGH);
+  delayMicroseconds(HX711_POWER_CYCLE_US);
+  gpio_hold_en((gpio_num_t)hw_pins::HX711_SCK);
+  return true;
+}
 
 int32_t hx711ReadRaw() {
   if (!hx711Available()) return s_last_raw;

@@ -272,6 +272,11 @@ void panelBacklightOn(uint8_t brightness) {
 // backlight has to be switched off here or it would light a dead panel. The
 // touch chip stays awake as well and moves its INT line on a touch: away from
 // the level it rests at, which depends on how the chip was configured.
+// The RGB panel is not an ST7796. There is no Sleep In command to send
+// before the pins are frozen; the backlight is switched off in
+// panelPrepareDeepSleep().
+void panelSleep() {}
+
 void panelPrepareDeepSleep() {
   // The backlight write and the touch-status clear share the touch chip's
   // bus, and either one can pull INT down for a moment. Do them first, then
