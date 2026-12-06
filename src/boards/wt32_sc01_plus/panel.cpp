@@ -141,6 +141,16 @@ void panelBacklightOn(uint8_t brightness) {
 // RTC hold, which lasts through deep sleep on its own. The deep sleep hold on
 // top also freezes every digital-only pad (SD, UART, backlight); harmless, the
 // backlight is already low at duty 0.
+// The ST7796 takes 5 ms after SLPIN before the next command (datasheet
+// 9.2.12); the pins it listens on are frozen right after.
+static constexpr uint32_t PANEL_SLEEP_IN_MS = 5;
+
+void panelSleep() {
+  tft.waitDisplay();
+  tft.sleep();   // brightness 0 and SLPIN; the touch chip is not addressed
+  delay(PANEL_SLEEP_IN_MS);
+}
+
 void panelPrepareDeepSleep() {
   tft.setBrightness(0);
   gpio_set_level((gpio_num_t)hw_pins::LCD_RESET, 1);

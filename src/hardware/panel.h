@@ -40,6 +40,10 @@ void panelSetBrightness(uint8_t brightness);
 void panelBacklightOff();
 void panelBacklightOn(uint8_t brightness);
 
+// Sleep In, before the pins are frozen for deep sleep. The ST7796 needs 5 ms
+// after the command. A panel without that command does nothing.
+void panelSleep();
+
 // Dark, and a touch arms the wake-up from deep sleep.
 void panelPrepareDeepSleep();
 

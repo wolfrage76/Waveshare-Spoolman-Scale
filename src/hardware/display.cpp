@@ -305,6 +305,10 @@ void displayBacklightOn(uint8_t brightness) {
 #endif
 }
 
+void displayPanelSleep() {
+  panelSleep();
+}
+
 void displayPrepareDeepSleep() {
   panelPrepareDeepSleep();
 }

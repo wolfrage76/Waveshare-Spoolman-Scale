@@ -488,6 +488,10 @@ void panelBacklightOn(uint8_t brightness) {
 // actually high: a line that is already low would wake the chip at once.
 // GPIO3 is where the schematic puts the interrupt. A unit whose line is not
 // fitted stays asleep, and the reset button brings it back.
+// The AXS15231B is driven here, not through the ST7796 Sleep In command.
+// The backlight is held off in panelPrepareDeepSleep().
+void panelSleep() {}
+
 void panelPrepareDeepSleep() {
   backlightOffPin();
   const gpio_num_t bl = (gpio_num_t)hw_pins::LCD_BACKLIGHT;
