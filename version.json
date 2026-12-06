@@ -1,27 +1,27 @@
 {
-  "stable": "v0.9.0-w1",
-  "stable_sha256": "f4bd9708baac9c77720f387565daab776c7fd00c5767d559a07162ffc4a6b834",
-  "prerelease": "v0.9.0-w1",
-  "prerelease_sha256": "f4bd9708baac9c77720f387565daab776c7fd00c5767d559a07162ffc4a6b834",
+  "stable": "v0.9.1-w1",
+  "stable_sha256": "1bb2262c79b777e3148d004b880a4038d493177607a5caf3eeaa676cab022b64",
+  "prerelease": "v0.9.1-w1",
+  "prerelease_sha256": "1bb2262c79b777e3148d004b880a4038d493177607a5caf3eeaa676cab022b64",
   "url": "https://github.com/wolfrage76/Waveshare-Spoolman-Scale/releases/latest",
-  "prerelease_size": 4179136,
+  "prerelease_size": 4181616,
   "boards": {
     "waveshare-s3-lcd7": {
-      "prerelease": "v0.9.0-w1",
-      "prerelease_sha256": "54a6c662b661686553c125f680177e6f9d033b98c1fdb5b3cd5414a61d22d4ce",
-      "prerelease_size": 4124976,
-      "stable": "v0.9.0-w1",
-      "stable_sha256": "54a6c662b661686553c125f680177e6f9d033b98c1fdb5b3cd5414a61d22d4ce",
-      "stable_size": 4124976
+      "prerelease": "v0.9.1-w1",
+      "prerelease_sha256": "c79571b165ae8aa422d43fbfd1f3a443ddca81c77a07d381f201ac0c72a2bb2f",
+      "prerelease_size": 4127328,
+      "stable": "v0.9.1-w1",
+      "stable_sha256": "c79571b165ae8aa422d43fbfd1f3a443ddca81c77a07d381f201ac0c72a2bb2f",
+      "stable_size": 4127328
     },
     "guition-jc3248w535c": {
-      "prerelease": "v0.9.0-w1",
-      "prerelease_sha256": "d8efb956480253a2808340a86d9433e0ec4424db6556eafc98b6d3563d73796e",
-      "prerelease_size": 4140944,
-      "stable": "v0.9.0-w1",
-      "stable_sha256": "d8efb956480253a2808340a86d9433e0ec4424db6556eafc98b6d3563d73796e",
-      "stable_size": 4140944
+      "prerelease": "v0.9.1-w1",
+      "prerelease_sha256": "ca6e3a3241a704efa1946f8b79f83b3a2e75ac69ec26963c4ebcfed2623d3f90",
+      "prerelease_size": 4143296,
+      "stable": "v0.9.1-w1",
+      "stable_sha256": "ca6e3a3241a704efa1946f8b79f83b3a2e75ac69ec26963c4ebcfed2623d3f90",
+      "stable_size": 4143296
     }
   },
-  "stable_size": 4179136
+  "stable_size": 4181616
 }
