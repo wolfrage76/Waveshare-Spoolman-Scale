@@ -66,11 +66,13 @@ constexpr int8_t NFC_IRQ = 7;
 constexpr int8_t HX711_SCK  = -1;
 constexpr int8_t HX711_DOUT = -1;
 
-// No speaker. GPIO35, GPIO36 and GPIO37 are the octal PSRAM on this module.
-// -1 makes sound.cpp leave them alone.
-constexpr int8_t SPK_LRCK = -1;
-constexpr int8_t SPK_BCLK = -1;
-constexpr int8_t SPK_DOUT = -1;
+// Onboard I2S amplifier to the Speak connector. LRCLK is GPIO2, the bit
+// clock GPIO42, data GPIO41, from the JC3248W535 schematic. Shutdown is
+// tied high, so there is no mute pin: stopping the clock is what silences
+// it. GPIO35, GPIO36 and GPIO37 are the octal PSRAM and stay untouched.
+constexpr int8_t SPK_LRCK = 2;
+constexpr int8_t SPK_BCLK = 42;
+constexpr int8_t SPK_DOUT = 41;
 
 // The panel's own bus. Quad SPI, chip select on GPIO45, which is a strapping
 // pin and is only read at reset: the board pulls it down, and the firmware

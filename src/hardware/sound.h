@@ -60,8 +60,9 @@ extern bool    g_snd_chime;
 // Reads the values above from NVS. Called from loadPrefs().
 void soundLoadPrefs();
 
-// Drives GPIO35, GPIO36 and GPIO37 low, and releases a hold left by deep
-// sleep. Called at boot, before the startup delay.
+// Drives the board's speaker clock pins low, and releases a hold left by
+// deep sleep. Called at boot, before the startup delay. Pins at -1 mean
+// there is no speaker, and nothing is driven.
 void soundParkClockPins();
 
 // Stops a tone in progress and holds the clock pins low across deep sleep.

@@ -42,9 +42,9 @@ static const int8_t CLOCK_PINS[] = {
 };
 static const unsigned CLOCK_PIN_COUNT = sizeof(CLOCK_PINS) / sizeof(CLOCK_PINS[0]);
 
-// The WT32-SC01 Plus is the board with the amplifier. Another board sets the
-// three pins to -1: GPIO35-37 are its octal PSRAM, and driving them low at
-// boot takes the RAM out from under the firmware.
+// Pins at -1 mean this board has no amplifier. GPIO35-37 are the octal
+// PSRAM on those modules, and driving them low at boot takes the RAM out
+// from under the firmware.
 static bool speakerFitted() {
   for (unsigned i = 0; i < CLOCK_PIN_COUNT; i++)
     if (CLOCK_PINS[i] < 0) return false;
@@ -65,7 +65,8 @@ static void driveClockPinsLow() {
 void soundParkClockPins() {
   if (!speakerFitted()) return;
   driveClockPinsLow();
-  logSD("Sound: GPIO35, GPIO36 and GPIO37 driven low until the first tone");
+  logSDf("Sound: GPIO%d, GPIO%d and GPIO%d driven low until the first tone",
+         CLOCK_PINS[0], CLOCK_PINS[1], CLOCK_PINS[2]);
 }
 
 static void logInternalHeap(const char *when) {
