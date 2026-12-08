@@ -39,6 +39,7 @@
 #include "ui/main_screen_helpers.h"
 #include "ui/header_status.h"
 #include "ui/settings_screen.h"
+#include "ui/battery_popup.h"
 #include "ui/climate_screen.h"
 #include "ui/spool_flow.h"
 #include "ui/spool_id_pad.h"
@@ -131,6 +132,7 @@ void hideAllOverlays() {
   // under the new screen. The deletes are asynchronous, so this is safe from
   // the callbacks hideAllOverlays() is reached from.
   closeConfirmPopups();
+  closeBatteryPopup();
   closeRebootPopup();
   closeNfcResetHint();
   closeFactoryResetPopup();
