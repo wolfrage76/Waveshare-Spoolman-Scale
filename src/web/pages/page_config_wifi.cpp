@@ -1,4 +1,5 @@
 #include "web/pages/page_config_wifi.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -295,25 +296,25 @@ static void handlePrefer(WebServer &srv) {
 }
 
 void configWifiRoutes(WebServer &srv) {
-  srv.on("/api/wifi", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/wifi", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     sendState(srv);
   });
   // Carried out on the loop, see services/wifi_remote.h; the page polls.
-  srv.on("/api/wifi/scan", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/wifi/scan", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     wifiRemoteScanRequest();
     sendState(srv);
   });
-  srv.on("/api/wifi/try", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/wifi/try", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     handleTry(srv);
   });
-  srv.on("/api/wifi/forget", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/wifi/forget", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     handleForget(srv);
   });
-  srv.on("/api/wifi/prefer", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/wifi/prefer", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     handlePrefer(srv);
   });

@@ -7,6 +7,7 @@
 // could not load or no card at all. The tag page now only starts its write
 // selector from the format chosen here.
 #include "web/pages/page_tags_opts.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -193,7 +194,7 @@ void tagOptsRoutes(WebServer& srv) {
   // GATE_CONFIG rather than GATE_MAINT: this changes what the device does
   // later, it does not write a tag now. The gate is a property of the route,
   // not of the page it happens to sit on.
-  srv.on("/api/tagopts", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/tagopts", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_TW_OPT_ASK))) return;
     srv.send(200, "application/json",
              String("{\"ask\":") + String((int)g_tagwrite_mode) +
@@ -203,7 +204,7 @@ void tagOptsRoutes(WebServer& srv) {
              ",\"fmt\":" + String((int)g_tagwrite_fmt) + "}");
   });
 
-  srv.on("/api/tagopts", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tagopts", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_TW_OPT_ASK))) return;
     if (!srv.hasArg("plain")) { srv.send(400, "application/json", "{\"error\":\"no body\"}"); return; }
     applyTagOpts(srv.arg("plain"));

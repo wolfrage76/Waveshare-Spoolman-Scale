@@ -1,4 +1,5 @@
 #include "web_net_probe.h"
+#include "web/web_route.h"
 
 #include <esp_heap_caps.h>
 
@@ -99,7 +100,7 @@ void netProbeRoutes(WebServer& srv) {
   // Asked again until the answer is in, like the other worker jobs. It
   // measures the backend that is set up and nothing else: an address taken
   // from the request made the scale fetch whatever a caller named.
-  srv.on("/api/net/probe", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/net/probe", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     if (webJobKind() == WJ_NET_PROBE) {
       if (webJobState() == WJS_RUNNING) {

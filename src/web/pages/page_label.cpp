@@ -17,6 +17,7 @@
 // the list and the preview, which these handlers must not make: the state
 // route asks for them, a task fetches, and the page polls until they are in.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -827,12 +828,12 @@ static bool parseLayout(const String& v, LabelLayout* out) {
 }
 
 static void routes(WebServer &srv) {
-  srv.on("/api/label", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/label", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LABEL))) return;
     srv.send(200, "application/json", stateJson(kindOf(srv)));
   });
 
-  srv.on("/api/label", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/label", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LABEL))) return;
     LabelLayout l{};
     if (!parseLayout(srv.arg("plain"), &l)) { srv.send(400, "text/plain", "bad layout"); return; }
@@ -840,7 +841,7 @@ static void routes(WebServer &srv) {
     srv.send(ok ? 200 : 500, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false}");
   });
 
-  srv.on("/api/label/reset", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/label/reset", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LABEL))) return;
     const LabelKind kind = kindOf(srv);
     const bool ok = labelLayoutSave(labelLayoutDefault(kind), kind);
@@ -848,7 +849,7 @@ static void routes(WebServer &srv) {
   });
 
   // The own line, as typed; the store cuts it to its buffer.
-  srv.on("/api/label/text", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/label/text", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LABEL))) return;
     const String v = srv.arg("plain");
     if (v.length() >= LABEL_FREE_TEXT_BYTES * 2) { srv.send(400, "text/plain", "text too long"); return; }
@@ -857,7 +858,7 @@ static void routes(WebServer &srv) {
   });
 
   // The source: 0 for the scale's own layout, else a FilaMan preset's id.
-  srv.on("/api/label/source", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/label/source", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LABEL))) return;
     const String v = srv.arg("plain");
     char* end = nullptr;
@@ -870,14 +871,14 @@ static void routes(WebServer &srv) {
     srv.send(ok ? 200 : 500, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false}");
   });
 
-  srv.on("/api/label/preview.bmp", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/label/preview.bmp", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LABEL))) return;
     sendPreview(srv, kindOf(srv));
   });
 
   // Parks the print like the test print: the loop renders and prints the
   // last spool under the overlay, the page fetches the verdict afterwards.
-  srv.on("/api/label/print", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/label/print", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LABEL))) return;
     SpoolLabelData s{};
     if (!labelSpoolLast(&s)) { srv.send(409, "text/plain", T(STR_PRN_ERR_NO_SPOOL)); return; }

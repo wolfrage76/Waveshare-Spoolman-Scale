@@ -51,3 +51,10 @@
 #else
   #error "No board selected: the environment in platformio.ini must define a BOARD_* macro"
 #endif
+
+// A board that is short of internal RAM defines BOARD_HEAP_STEP in its
+// board_config.h and logs the free internal heap at the boot steps. Every
+// other board compiles the calls out.
+#ifndef BOARD_HEAP_STEP
+#define BOARD_HEAP_STEP(step) ((void)0)
+#endif

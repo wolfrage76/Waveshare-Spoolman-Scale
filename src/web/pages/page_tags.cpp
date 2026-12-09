@@ -5,6 +5,7 @@
 // The two swatches show what is on the tag and what would replace it, both
 // produced by the same formatter so they compare character for character.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -740,7 +741,7 @@ static String secondTagJson() {
 
 static void routes(WebServer &srv) {
   bambuCatalogRoutes(srv);
-  srv.on("/api/tag/preview", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/tag/preview", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     int id  = srv.arg("id").toInt();
     int fmt = srv.arg("fmt").toInt();
@@ -764,7 +765,7 @@ static void routes(WebServer &srv) {
       ",\"preview\":\"" + jsonEsc(prev) + "\",\"linked\":\"" + jsonEsc(linked) + "\"" + cfs + "}");
   });
 
-  srv.on("/api/spools", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/spools", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     // Start or collect. The list takes up to eight seconds to come in and
     // used to be fetched inside this handler, holding the loop task for
@@ -795,7 +796,7 @@ static void routes(WebServer &srv) {
     srv.send(202, "application/json", "{\"pending\":true}");
   });
 
-  srv.on("/api/tag", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/tag", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     // Reader state comes from the loop task; touching the reader here would
     // race the main NFC poll.
@@ -827,7 +828,7 @@ static void routes(WebServer &srv) {
 
   // "start,<spool>" or "cancel". Parked; the scale opens or closes its own
   // question on the next loop pass, the same one it asks after a link.
-  srv.on("/api/tag/second", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tag/second", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     const String body = srv.arg("plain");
     if (body.startsWith("start,")) secondTagWebStart(body.substring(6).toInt());
@@ -838,13 +839,13 @@ static void routes(WebServer &srv) {
 
   // "1" or "0": the answer to the write question standing on the scale,
   // taken exactly as its two buttons take theirs.
-  srv.on("/api/tag/answer", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tag/answer", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     tagWriteAskAnswer(srv.arg("plain") == "1");
     srv.send(200, "application/json", "{\"ok\":true}");
   });
 
-  srv.on("/api/tag/write", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tag/write", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     if (!srv.hasArg("plain")) { srv.send(400, "application/json", "{\"error\":\"no body\"}"); return; }
     String body = srv.arg("plain");

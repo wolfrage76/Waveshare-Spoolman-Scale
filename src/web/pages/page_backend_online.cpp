@@ -1,4 +1,5 @@
 #include "web/pages/page_backend_online.h"
+#include "web/web_route.h"
 
 #include <strings.h>
 
@@ -306,13 +307,13 @@ static void handleConnect(WebServer &srv) {
 }
 
 void backendOnlineRoutes(WebServer &srv) {
-  srv.on("/api/backend/online", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/backend/online", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     handleConnect(srv);
   });
   // The same test the address form runs, without a new address. The page asks
   // GET /api/host for the answer.
-  srv.on("/api/backend/test", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/backend/test", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     startHostTest();
     srv.send(200, "text/plain", T(STR_W_SAVED));

@@ -1,6 +1,7 @@
 // Firmware upload. Used to live at "/", which meant browsing the device
 // address dropped the visitor straight into a file picker.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <Update.h>
@@ -513,7 +514,7 @@ static void routes(WebServer &srv) {
   // check found are both asked about through here.
   // Answered from inside the download loop. Deliberately the smallest reply
   // on the device: it is built while an image is being written.
-  srv.on("/api/ota/progress", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/ota/progress", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_FIRMWARE))) return;
     char j[96];
     snprintf(j, sizeof(j), "{\"active\":%s,\"done\":%lu,\"total\":%lu}",
@@ -523,7 +524,7 @@ static void routes(WebServer &srv) {
   });
 
 
-  srv.on("/api/ota/check", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/ota/check", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_FIRMWARE))) return;
     // A check that is in, or on its way, comes before every other answer:
     // the page is asking again for the one it started.
@@ -580,7 +581,7 @@ static void routes(WebServer &srv) {
     }
     srv.send(202, "application/json", "{\"ok\":true,\"pending\":true}");
   });
-  srv.on("/api/ota/notes", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/ota/notes", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_FIRMWARE))) return;
     const String tag = srv.arg("tag");
     // Collect, if the notes for this tag are in.
@@ -679,7 +680,7 @@ static void routesTail(WebServer &srv) {
   // Installs what the last check found. The tag is never taken from the
   // request: it goes straight into a download URL, and the only version this
   // page ever offers is the one it just showed.
-  srv.on("/api/ota/install", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/ota/install", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_FIRMWARE))) return;
     if (!wifi_ok) {
       srv.send(200, "application/json", "{\"ok\":false,\"error\":\"nowifi\"}");
@@ -705,7 +706,7 @@ static void routesTail(WebServer &srv) {
     srv.send(200, "application/json", "{\"ok\":true}");
   });
 
-  srv.on("/update", HTTP_POST,
+  webRoute(srv, "/update", HTTP_POST,
     // Completion handler. Runs after the bytes are already written, which is
     // why the gate is checked in both callbacks: guarding only this one
     // refuses the reply and flashes the device anyway.

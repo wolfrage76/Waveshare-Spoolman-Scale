@@ -5,6 +5,7 @@
 // the room climate counts in. With a climate sensor the live room climate
 // stands above it.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -317,7 +318,7 @@ static void routes(WebServer &srv) {
   webClimateRoutes(srv);
 
   // ── Drying Reminder: Material-Schwellwerte lesen ──────────
-  srv.on("/api/drying", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/drying", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_DRYING))) return;
     String json = "{";
     json += "\"mode\":" + String(g_dry_mode) + ",";
@@ -341,7 +342,7 @@ static void routes(WebServer &srv) {
   // Body: JSON {"mode":1,"man_yellow":30,"man_red":90,"mult_sealed":3.0,"climate":true,
   //              "materials":[{"name":"PLA","yellow":180,"red":365,"sealed":false},...]}
   // Every field is optional; what is not sent stays as it was.
-  srv.on("/api/drying", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/drying", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_DRYING))) return;
     if (!srv.hasArg("plain")) {
       srv.send(400, "application/json", "{\"error\":\"no body\"}"); return;
@@ -357,7 +358,7 @@ static void routes(WebServer &srv) {
     redrawOpenScreen();
     srv.send(200, "application/json", "{\"ok\":true}");
   });
-  srv.on("/api/drying/reset", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/drying/reset", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_DRYING))) return;
     g_dry_mult_sealed = 2.0f;
     dryingSetClimate(false);

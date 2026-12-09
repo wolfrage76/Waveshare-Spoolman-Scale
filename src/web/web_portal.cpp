@@ -1,4 +1,5 @@
 #include "web/web_portal.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -101,11 +102,11 @@ static void sendPage(WebServer &srv, int code, const String &html) {
 }
 
 void registerPortalRoutes(WebServer &srv) {
-  srv.on("/", HTTP_GET, [&srv]() {
+  webRoute(srv, "/", HTTP_GET, [&srv]() {
     sendPage(srv, 200, formPage(nullptr, String(), String()));
   });
 
-  srv.on("/wifi", HTTP_POST, [&srv]() {
+  webRoute(srv, "/wifi", HTTP_POST, [&srv]() {
     const String net = srv.arg("net");
     String typed = srv.arg("ssid");
     typed.trim();

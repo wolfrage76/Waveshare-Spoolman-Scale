@@ -4,6 +4,7 @@
 // palette with a restart, because LVGL copies a colour into an object when
 // the object is made.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -396,7 +397,7 @@ static bool parseCustom(const char* body, UiThemeCustom* c) {
 static void routes(WebServer &srv) {
   // Both palettes as name -> hex, for the preview. Read from the same table
   // the scale fills its colours from, so the preview cannot drift from it.
-  srv.on("/api/theme", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/theme", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_THEME))) return;
     String json;
     json.reserve(4800);
@@ -462,7 +463,7 @@ static void routes(WebServer &srv) {
   // stored and the colours not. Stored for the next boot; the answer says
   // whether this browser may restart the scale right away, which is the
   // maintenance gate's call, not this one's.
-  srv.on("/api/theme", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/theme", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_THEME))) return;
     const String body = srv.arg("plain");
     const int comma = body.indexOf(',');
@@ -493,7 +494,7 @@ static void routes(WebServer &srv) {
 
   // Body: "1" or "0". The web pages take light or dark from the browser, or
   // the scale's palette. Nothing on the panel changes, so no restart.
-  srv.on("/api/theme/web", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/theme/web", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_THEME))) return;
     const String b = srv.arg("plain");
     if (b != "0" && b != "1") {

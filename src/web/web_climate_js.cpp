@@ -1,4 +1,5 @@
 #include "web/web_climate_js.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <pgmspace.h>
@@ -189,7 +190,7 @@ static const char CLIMATE_JS[] PROGMEM =
       "})();\n";
 
 void webClimateScriptRoute(WebServer &srv) {
-  srv.on("/climate.js", HTTP_GET, [&srv]() {
+  webRoute(srv, "/climate.js", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_OPEN, T(STR_W_C_CLIMATE))) return;
     // Immutable: the page links it with the firmware version in the URL.
     srv.sendHeader("Cache-Control", "public, max-age=31536000, immutable");

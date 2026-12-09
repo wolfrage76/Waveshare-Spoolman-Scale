@@ -1,4 +1,5 @@
 #include "web_nfc_test.h"
+#include "web/web_route.h"
 
 #include "hardware/display_power.h"
 #include "hardware/nfc.h"
@@ -21,13 +22,13 @@
 #define OPT_SIM_SECONDS_MAX     600
 
 static void openPrintTagRoutes(WebServer& srv) {
-  srv.on("/api/nfc/opt", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/nfc/opt", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     static char out[NFC_OPT_JSON_LEN];   // not on the loop task's stack
     optScanJson(out, sizeof(out));
     srv.send(200, "application/json", out);
   });
-  srv.on("/api/nfc/opt/sim", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfc/opt/sim", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     const String v = srv.arg("v");
     if (v == "off") {
@@ -47,14 +48,14 @@ static void openPrintTagRoutes(WebServer& srv) {
 }
 
 static void wakeTestRoutes(WebServer& srv) {
-  srv.on("/api/nfc/waketest", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/nfc/waketest", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LOGS))) return;
     char out[NFC_TEST_JSON_LEN];
     snprintf(out, sizeof(out), "{\"on\":%s,\"chip\":\"%s\",\"last_wake\":\"%s\"}",
              nfcWakeTestEnabled() ? "true" : "false", nfcChipName(), nfcWakeTestLastWake());
     srv.send(200, "application/json", out);
   });
-  srv.on("/api/nfc/waketest", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfc/waketest", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_LOGS))) return;
     if (!srv.hasArg("on")) {
       srv.send(400, "application/json", "{\"error\":\"on=1 or on=0\"}");
@@ -70,7 +71,7 @@ static void wakeTestRoutes(WebServer& srv) {
   });
   // Only sets a flag: the loop task goes to sleep on its next pass, after
   // this answer has left.
-  srv.on("/api/nfc/sleep", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfc/sleep", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     displayPowerSleepNow();
     srv.send(202, "application/json", "{\"sleeping\":true}");
@@ -80,14 +81,14 @@ static void wakeTestRoutes(WebServer& srv) {
 // The PN7160 bench setting (hardware/pn7160_tuning.h). Stored only: the
 // reader takes it at its next start, so a restart follows a change.
 static void tuningRoutes(WebServer& srv) {
-  srv.on("/api/nfc/tuning", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/nfc/tuning", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     char out[NFC_TEST_JSON_LEN];
     snprintf(out, sizeof(out), "{\"tuning\":\"%s\",\"chip\":\"%s\",\"options\":\"%s\"}",
              pn7160TuningName(pn7160TuningGet()), nfcChipName(), pn7160TuningNames());
     srv.send(200, "application/json", out);
   });
-  srv.on("/api/nfc/tuning", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfc/tuning", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     Pn7160Tuning tuning;
     if (!pn7160TuningFromName(srv.arg("v").c_str(), &tuning)) {
@@ -111,7 +112,7 @@ static void tuningRoutes(WebServer& srv) {
 void nfcTestRoutes(WebServer& srv) {
   wakeTestRoutes(srv);
   openPrintTagRoutes(srv);
-  srv.on("/api/nfc/tagread/reset", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfc/tagread/reset", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     tagReadForgetSeen();
     srv.send(200, "application/json", "{\"ok\":true}");
@@ -119,7 +120,7 @@ void nfcTestRoutes(WebServer& srv) {
   tuningRoutes(srv);
   // Only parks the request: the reader belongs to the loop task, and a
   // measurement takes seconds.
-  srv.on("/api/nfc/measure", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfc/measure", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     const long seconds = srv.hasArg("s") ? srv.arg("s").toInt() : NFC_MEASURE_SECONDS_DEFAULT;
     if (seconds < 1 || seconds > NFC_MEASURE_SECONDS_MAX || !nfcMeasureRequest((uint16_t)seconds)) {
@@ -129,7 +130,7 @@ void nfcTestRoutes(WebServer& srv) {
     }
     srv.send(202, "application/json", "{\"pending\":true}");
   });
-  srv.on("/api/nfc/measure", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/nfc/measure", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     char out[NFC_TEST_JSON_LEN];
     nfcMeasureJson(out, sizeof(out));

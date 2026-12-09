@@ -11,6 +11,7 @@
 // The page is always in the tab strip, switch on or off: it is also where a
 // visitor learns which printers the scale can drive.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -690,7 +691,7 @@ static int mediaStatusText(LabelMediaStatus st) {
 }
 
 static void routes(WebServer &srv) {
-  srv.on("/api/printer", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/printer", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     srv.send(200, "application/json", stateJson());
   });
@@ -698,7 +699,7 @@ static void routes(WebServer &srv) {
   // State, not a toggle: the browser sends what it wants to be, like every
   // other switch. The header chip and an open Bluetooth screen follow through
   // the same flag the touchscreen switch raises.
-  srv.on("/api/ble", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/ble", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const bool on = (srv.arg("plain").toInt() != 0);
     bleSetEnabled(on);
@@ -710,7 +711,7 @@ static void routes(WebServer &srv) {
   });
 
   // Parks the scan; the loop runs it under the overlay, the page polls.
-  srv.on("/api/printer/scan", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/scan", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     if (!bleEnabled()) { srv.send(409, "text/plain", T(STR_PRN_ERR_BLE_OFF)); return; }
     if (bleStackStuck()) { srv.send(409, "text/plain", T(STR_PRN_ERR_STUCK)); return; }
@@ -721,7 +722,7 @@ static void routes(WebServer &srv) {
 
   // The address of a device the last scan saw becomes the printer. Only
   // those: an address typed by hand has no name and was never seen.
-  srv.on("/api/printer/device", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/device", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const String want = srv.arg("plain");
     for (int i = 0; i < bleDevicesCount(); i++) {
@@ -738,7 +739,7 @@ static void routes(WebServer &srv) {
     srv.send(404, "text/plain", T(STR_BT_NONE_FOUND));
   });
 
-  srv.on("/api/printer/model", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/model", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const int m = srv.arg("plain").toInt();
     if (m < 1 || m > 255 || labelPrinterProfile((LabelPrinterModel)m).model == LP_MODEL_NONE) {
@@ -754,7 +755,7 @@ static void routes(WebServer &srv) {
 
   // "WxH" in millimetres, checked against what the model takes, what the
   // memory holds and whether a label fits on it at all.
-  srv.on("/api/printer/media", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/media", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const String v = srv.arg("plain");
     const int x = v.indexOf('x');
@@ -775,7 +776,7 @@ static void routes(WebServer &srv) {
   });
 
   // What a size typed into the page would be, before it is saved.
-  srv.on("/api/printer/media/check", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/printer/media/check", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const LabelMediaStatus st = mediaStatus(labelPrinterLoadConfig().model,
                                             srv.arg("w").toInt(), srv.arg("l").toInt());
@@ -789,7 +790,7 @@ static void routes(WebServer &srv) {
 
   // Parks the test print; the loop renders and prints it under the overlay
   // and shows the verdict on the device. The page fetches it afterwards.
-  srv.on("/api/printer/test", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/test", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     if (!labelPrinterConfigured(labelPrinterLoadConfig())) { srv.send(409, "text/plain", T(STR_PRN_ERR_NO_PRINTER)); return; }
     if (!bleEnabled()) { srv.send(409, "text/plain", T(STR_PRN_ERR_BLE_OFF)); return; }
@@ -802,7 +803,7 @@ static void routes(WebServer &srv) {
   // A number of dots, or "left" and "right" for a roll against a wall: those
   // are stored beyond the head and clamped when used, so they hold for every
   // label width.
-  srv.on("/api/printer/offset", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/offset", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const String v = srv.arg("plain");
     LabelPrinterConfig c = labelPrinterLoadConfig();
@@ -823,7 +824,7 @@ static void routes(WebServer &srv) {
   });
 
   // Parks the calibration page, the same way as the test print.
-  srv.on("/api/printer/calib", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/calib", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     if (!labelPrinterConfigured(labelPrinterLoadConfig())) { srv.send(409, "text/plain", T(STR_PRN_ERR_NO_PRINTER)); return; }
     if (!bleEnabled()) { srv.send(409, "text/plain", T(STR_PRN_ERR_BLE_OFF)); return; }
@@ -835,18 +836,18 @@ static void routes(WebServer &srv) {
 
   // Formnext 2026 only, removed with 0.8.5: the hidden switch for the
   // business card on a long press of Tare. No page links it; "1" or "0".
-  srv.on("/api/fair-card", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/fair-card", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_PRINTER))) return;
     srv.send(200, "application/json", fairCardEnabled() ? "{\"on\":true}" : "{\"on\":false}");
   });
-  srv.on("/api/fair-card", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/fair-card", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_PRINTER))) return;
     const bool ok = fairCardSetEnabled(srv.arg("plain").toInt() != 0);
     srv.send(ok ? 200 : 500, "application/json",
              !ok ? "{\"ok\":false}" : fairCardEnabled() ? "{\"on\":true}" : "{\"on\":false}");
   });
 
-  srv.on("/api/printer/forget", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/printer/forget", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const bool ok = labelPrinterForget();
     logSD("Web: printer forgotten");

@@ -1,6 +1,7 @@
 // The log browser - the files on the card and the ring in flash - and the
 // endpoints it polls.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <SD.h>
@@ -278,7 +279,7 @@ static void routes(WebServer &srv) {
   screenshotRoutes(srv);
   // ── SD-Card Log endpoints ─────────────────────────────────
   // GET /logs -> JSON list of available log files
-  srv.on("/api/logs", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/logs", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     // Both stores in one answer: the page draws one list and one set of
     // switches, so asking twice would only let the two disagree.
@@ -322,7 +323,7 @@ static void routes(WebServer &srv) {
   });
 
   // GET /log?file=<filename> -> serve log file content
-  srv.on("/api/log", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/log", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     // The ring in flash has no file name, so it is asked for by source alone
     // and streamed the way the session log is: it can be two megabytes, and
@@ -375,7 +376,7 @@ static void routes(WebServer &srv) {
   });
 
   // POST /deletelog?file=<name> -> delete a log file
-  srv.on("/api/deletelog", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/deletelog", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     if (!sd_available) { srv.send(404, "text/plain", "No SD card"); return; }
     if (!srv.hasArg("file")) {
@@ -400,7 +401,7 @@ static void routes(WebServer &srv) {
   });
 
   // POST /deletelogs -> remove every log file at once
-  srv.on("/api/deletelogs", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/deletelogs", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     // Clearing the ring answers at once and erases in the background, a
     // sector per loop pass: erasing all 512 of them here would hold the
@@ -451,7 +452,7 @@ static void routes(WebServer &srv) {
 
   // The ring buffer, oldest line first. Streamed rather than built into one
   // String: 240 lines is 38 kB, and this handler runs on the internal heap.
-  srv.on("/api/log/session", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/log/session", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     // A reader that says where it got to is sent only what came after, which
     // is almost always nothing. Without that, following the log would push the
@@ -508,7 +509,7 @@ static void routes(WebServer &srv) {
   });
 
   // POST /api/logdest?d=0|1|2 -> off, SD card, internal
-  srv.on("/api/logdest", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/logdest", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     const int d = srv.arg("d").toInt();
     if (d < LOG_DEST_OFF || d > LOG_DEST_INTERNAL) {
@@ -526,14 +527,14 @@ static void routes(WebServer &srv) {
 
   // POST /api/log/bench -> one run of the render bench, its result lands in
   // the log a few seconds later as "bench:".
-  srv.on("/api/log/bench", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/log/bench", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     renderBenchRequest();
     srv.send(200, "application/json", "{\"queued\":true}");
   });
 
   // POST /api/loglevel?l=0|1|2 -> minimal, normal, verbose
-  srv.on("/api/loglevel", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/loglevel", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     const int l = srv.arg("l").toInt();
     if (l < LOG_LVL_MIN || l > LOG_LVL_VERBOSE) {

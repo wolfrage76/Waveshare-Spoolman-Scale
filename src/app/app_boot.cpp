@@ -17,6 +17,7 @@
 #include "hardware/i2c_scan.h"
 #include "hardware/nfc.h"
 #include "hardware/pins.h"
+#include "boards/board.h"
 #include "services/user_options.h"
 #include "services/nfc_reset.h"
 #include "services/nfc_wake_test.h"
@@ -127,12 +128,16 @@ void wifiConnect() {
     lv_obj_set_style_text_color(lbl_status, lv_color_hex(UI_COL_STATUS_BLUE), 0);
     lv_timer_handler();
   }
+  BOARD_HEAP_STEP("before wifi");
   if (wifiManagerConnect(cfg_wifi_ssid, cfg_wifi_password, 20, 500)) {
+    BOARD_HEAP_STEP("wifi associated");
     wifiOnConnected();
+    BOARD_HEAP_STEP("wifi ready");
     return;
   }
   Serial.println("WiFi FAILED - continuing without Spoolman");
   logSD("WiFi connection FAILED");
+  BOARD_HEAP_STEP("wifi failed");
   updateHeaderStatus();
   lv_label_set_text(lbl_spoolman_weight, T(STR_NO_WIFI));
   lv_label_set_text(lbl_status, T(STR_WAIT_SCAN));
@@ -192,14 +197,17 @@ void appSetup() {
   // Before the startup delay: the amplifier clock pins hiss from reset
   // until something drives them.
   soundParkClockPins();
+  BOARD_HEAP_STEP("setup");
   delay(500);
   // Before anything else can leave one of its own: this reads what the
   // previous boot was doing when it stopped. writeBootBlock() prints it.
   crumbBegin();
+  BOARD_HEAP_STEP("after crumb");
   // What only this board has between the processor and its peripherals, an
   // I/O expander for one. Before the SD card and the display, which may hang
   // on it.
   boardEarlyInit();
+  BOARD_HEAP_STEP("after board");
   Serial.println("=== SpoolmanScale " FW_VERSION " ===");
   // The line an uploaded image is recognised by, see services/board_image.h.
   Serial.println(boardImageMarker());
@@ -207,10 +215,12 @@ void appSetup() {
   Serial.println("Context:    RFID-B");
 
   loadPrefs();
+  BOARD_HEAP_STEP("after prefs");
 
   // SD card init (early so logs can capture boot sequence)
   // Note: cleanOldLogs() is deferred until after NTP sync (in wifiConnect)
   initSD();
+  BOARD_HEAP_STEP("after sd");
 
   // Which backend is active, plus FilaMan credentials. Runs after initSD()
   // so the line lands in the log, and well before the first backend_api call
@@ -219,15 +229,19 @@ void appSetup() {
   amsSourceLoadSettings();
   // The remembered networks, read beside the stored one; after initSD() as well.
   wifiKnownBoot();
+  BOARD_HEAP_STEP("after settings");
 
   displayHardwareBegin(resetActivityTimer);
+  BOARD_HEAP_STEP("after display");
   // The palette, before anything is drawn: every UI_COL_* is read when an
   // object is made, and LVGL's default theme hangs off the display driver.
   uiThemeBegin();
+  BOARD_HEAP_STEP("after theme");
   // Apply the stored brightness and arm the idle timer from a real
   // millis() reading, not from 0.
   displayPowerInit();
   screenshotBegin();
+  BOARD_HEAP_STEP("after screenshot");
 
   I2C_EXT.begin(hw_pins::I2C_EXT_SDA, hw_pins::I2C_EXT_SCL, 100000);
   // A reader the last deep sleep switched off comes back before the scan.
@@ -245,15 +259,18 @@ void appSetup() {
   // Before the header is built, so the first paint already has the percent
   // when a gauge is on the bus.
   fuelGaugePoll(true);
+  BOARD_HEAP_STEP("after i2c");
 
   // Build UI immediately after display init so the user sees a screen right away.
   // lbl_status shows STR_BOOTING until wifiConnect() completes
   buildUI();
   lv_timer_handler();
   updateHeaderStatus();
+  BOARD_HEAP_STEP("after ui");
   // After buildUI() so the screens get their memory first, as before; the
   // silent start runs in the sound task while the delay below waits.
   soundWarmUp();
+  BOARD_HEAP_STEP("after sound");
 
   delay(500);
 
@@ -264,11 +281,13 @@ void appSetup() {
   } else {
     nfc_ok = beginPn532Reader();
   }
+  BOARD_HEAP_STEP("after nfc");
   climateStoreBegin();
   // After the reader: the PN7160 start scans the bus again, and an address
   // probe between the serial number command and its answer would lose it.
   // Sends that command; the loop collects the answer.
   climateSensorPoll(true);
+  BOARD_HEAP_STEP("after climate");
 
   // A device built without a load cell is not a device with a broken one. The
   // probe is skipped entirely rather than allowed to fail: scaleHardwareBegin()
@@ -299,6 +318,7 @@ void appSetup() {
       logSDf("Scale init FAILED (bus: %s)", i2cScanLast());
     }
   }
+  BOARD_HEAP_STEP("after scale");
 
   updateHeaderStatus();
   Serial.println("Ready. Hold spool near reader...");
@@ -349,4 +369,5 @@ void appSetup() {
   // itself because the last one was less than a day ago.
   updateCheckRestoreBadge();
   updateCheckScheduleFirstRun();
+  BOARD_HEAP_STEP("boot done");
 }

@@ -1,4 +1,5 @@
 #include "web/web_assets.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <mbedtls/base64.h>
@@ -527,20 +528,20 @@ static void sendPng(WebServer &srv, const uint8_t *data, size_t len) {
 }
 
 void registerAssetRoutes(WebServer &srv) {
-  srv.on("/logo.jpg",    HTTP_GET, [&srv]() { sendLogo(srv); });
-  srv.on("/favicon.jpg", HTTP_GET, [&srv]() { sendLogo(srv); });
+  webRoute(srv, "/logo.jpg",    HTTP_GET, [&srv]() { sendLogo(srv); });
+  webRoute(srv, "/favicon.jpg", HTTP_GET, [&srv]() { sendLogo(srv); });
 
   // Browsers ask for /favicon.ico on their own, without being told to, so
   // answering it also puts an end to the 404 every page view used to
   // produce. The content is a PNG either way; no browser in the last decade
   // insists on the ICO container at that path.
-  srv.on("/favicon.ico", HTTP_GET, [&srv]() {
+  webRoute(srv, "/favicon.ico", HTTP_GET, [&srv]() {
     sendPng(srv, FAVICON_PNG, sizeof(FAVICON_PNG));
   });
-  srv.on("/favicon.png", HTTP_GET, [&srv]() {
+  webRoute(srv, "/favicon.png", HTTP_GET, [&srv]() {
     sendPng(srv, FAVICON_PNG, sizeof(FAVICON_PNG));
   });
-  srv.on("/apple-touch-icon.png", HTTP_GET, [&srv]() {
+  webRoute(srv, "/apple-touch-icon.png", HTTP_GET, [&srv]() {
     sendPng(srv, APPLE_TOUCH_PNG, sizeof(APPLE_TOUCH_PNG));
   });
 }

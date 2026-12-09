@@ -4,6 +4,7 @@
 // the list under a card's Options > Empty spool (services/spool_mine.h).
 // Kept on the scale, the same for every backend.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -151,12 +152,12 @@ static bool takeList(const String& text, SpoolChoice out[SPOOL_MINE_MAX], int* n
 }
 
 static void routes(WebServer& srv) {
-  srv.on("/api/spools/empty", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/spools/empty", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SPOOLS))) return;
     srv.send(200, "application/json", listJson());
   });
 
-  srv.on("/api/spools/empty", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/spools/empty", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SPOOLS))) return;
     SpoolChoice list[SPOOL_MINE_MAX];
     int n = 0;
@@ -172,7 +173,7 @@ static void routes(WebServer& srv) {
 
   // The weight on the pad, for "From the scale". Read in the loop task that
   // serves this request, so it cannot be torn.
-  srv.on("/api/spools/scale", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/spools/scale", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SPOOLS))) return;
     const bool ready = g_scale_fitted && scale_ready;
     String j = "{\"ready\":";

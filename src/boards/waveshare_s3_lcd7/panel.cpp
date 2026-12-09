@@ -168,6 +168,7 @@ bool panelBegin() {
   // boardEarlyInit() has held the panel in reset since power-up.
   ch422g::write(hw_pins::EXIO_LCD_RST, true);
   delay(LCD_RESET_SETTLE_MS);
+  BOARD_HEAP_STEP("before panel");
   const bool lcd_ok = rgbBegin();
   if (!lcd_ok) logSD("Panel: the RGB driver did not start, see the serial log");
   // What the panel costs in internal RAM is its two bounce buffers. The
@@ -176,6 +177,7 @@ bool panelBegin() {
          PANEL_W, PANEL_H, (unsigned)(LCD_PCLK_HZ / 1000000), (unsigned)LCD_BOUNCE_LINES,
          (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
   touchBegin();
+  BOARD_HEAP_STEP("after touch");
   // Only now, over a frame buffer that is black: no flash of whatever the
   // PSRAM held.
   if (lcd_ok) ch422g::write(hw_pins::EXIO_BACKLIGHT, true);

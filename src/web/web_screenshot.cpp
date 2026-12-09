@@ -1,4 +1,5 @@
 #include "web/web_screenshot.h"
+#include "web/web_route.h"
 
 #include "app/screenshot.h"
 #include "app_config.h"
@@ -197,7 +198,7 @@ static void sendList(WebServer& srv) {
 
 void screenshotRoutes(WebServer& srv) {
   // POST /api/screenshot -> takes a picture of the display now
-  srv.on("/api/screenshot", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/screenshot", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     const uint32_t id = screenshotTake(SCREENSHOT_FROM_WEB);
     if (!id) {
@@ -208,13 +209,13 @@ void screenshotRoutes(WebServer& srv) {
   });
 
   // GET /api/screenshot/list -> the held pictures, oldest first
-  srv.on("/api/screenshot/list", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/screenshot/list", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     sendList(srv);
   });
 
   // GET /api/screenshot.bmp?id=N -> one picture, 404 when it is not held
-  srv.on("/api/screenshot.bmp", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/screenshot.bmp", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     sendBmp(srv);
   });
@@ -224,7 +225,7 @@ void screenshotRoutes(WebServer& srv) {
   // X-Glass header. A screenshot is what the UI drew; this is what reached
   // the glass, enlargement and dimming included, and the only picture there
   // is of a screen at the panel's own resolution.
-  srv.on("/api/glass.raw", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/glass.raw", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     const uint16_t* glass = displayGlass();
     if (!glass) { srv.send(404, "text/plain", "This board keeps no frame"); return; }
@@ -241,7 +242,7 @@ void screenshotRoutes(WebServer& srv) {
   });
 
   // POST /api/screenshot/drop?id=N or ?all=1 -> frees the PSRAM they hold
-  srv.on("/api/screenshot/drop", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/screenshot/drop", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     if (srv.hasArg("all")) {
       screenshotDropAll();

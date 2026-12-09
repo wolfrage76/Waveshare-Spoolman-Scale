@@ -5,6 +5,7 @@
 // and nowhere else; the device only gets a button to switch (later), because
 // the person switching may be standing at the printer rather than a computer.
 #include "web/pages/page_backend_sets.h"
+#include "web/web_route.h"
 
 #include "app/deferred_actions.h"
 #include "hardware/sd_logger.h"
@@ -235,7 +236,7 @@ String backendSetsCard() {
 void backendSetsRoutes(WebServer &srv) {
   // Only the intent is recorded, as for a change of backend: appLoop() carries
   // it out with everything that has to be let go of on the way.
-  srv.on("/api/backend/swap", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/backend/swap", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     server_set_swap_pending = true;
     logSDf("Web: server set swap asked for");
@@ -244,7 +245,7 @@ void backendSetsRoutes(WebServer &srv) {
 
   // Touches the parked keys only, nothing the scale is talking to, so it is
   // done right here rather than through the loop.
-  srv.on("/api/backend/setclear", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/backend/setclear", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     if (!serverSetClearParked()) {
       srv.send(500, "text/plain", T(STR_W_ERROR));
@@ -255,7 +256,7 @@ void backendSetsRoutes(WebServer &srv) {
 
   // Body: "a" or "p" for the active or the parked set, then the name on a
   // second line. An empty name clears it.
-  srv.on("/api/backend/setname", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/backend/setname", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     const String body = srv.arg("plain");
     const int nl = body.indexOf('\n');

@@ -1,4 +1,5 @@
 #include "web_sleep_test.h"
+#include "web/web_route.h"
 
 #include "services/sleep_cut_rules.h"
 #include "services/sleep_cuts.h"
@@ -19,11 +20,11 @@ static void sendMask(WebServer& srv) {
 }
 
 void sleepTestRoutes(WebServer& srv) {
-  srv.on("/api/sleepcuts", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/sleepcuts", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     sendMask(srv);
   });
-  srv.on("/api/sleepcuts", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/sleepcuts", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_LOGS))) return;
     const long mask = srv.hasArg("mask") ? srv.arg("mask").toInt() : -1;
     if (mask < 0 || mask > SLEEP_CUT_KNOWN || !sleepCutsSet((uint8_t)mask)) {

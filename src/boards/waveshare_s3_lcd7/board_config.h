@@ -32,11 +32,24 @@
 // 89 kB free on the main screen against the 64 kB that have to stay free:
 // the AMS view found room for no bay at all (10.10.2026). There are 7.5 MB of
 // octal PSRAM free at the same moment, so list rows may go there.
+//
+// Measured with Bluetooth on, 09.12.2026: 184 kB before the panel, 151 kB
+// after the bounce buffers, 125 kB on the main screen, 72 kB once WiFi is up.
+// Registering the web routes then took another 22 kB and left 50 kB, under
+// the 60 kB Bluetooth floor (61440). Those handlers now live in PSRAM
+// (web/web_route.h), and the same boot finishes at 71 kB. Keeping the
+// controller's memory, which used to cost about 36 kB, moved this heap by
+// under 2 kB.
 #define BOARD_LIST_ROWS_IN_PSRAM  1
 
 // The board's own I2C bus and the expander, before the SD card (whose chip
 // select is an expander pin) and the display (whose reset and backlight are).
 void boardEarlyInit();
+
+// One line in the boot log: free internal heap, and the largest block, under
+// the name of the step that just finished. See BOARD_HEAP_STEP.
+void boardHeapStep(const char* step);
+#define BOARD_HEAP_STEP(step) boardHeapStep(step)
 
 namespace hw_pins {
 

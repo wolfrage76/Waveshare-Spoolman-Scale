@@ -14,6 +14,7 @@
 // at all. It takes a whole name, "scale" or "scale.home.arpa": ".local" is
 // what mDNS answers to, not the only address a network can have.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -486,12 +487,12 @@ static void routes(WebServer &srv) {
   configScaleRoutes(srv);
   nfcResetRoutes(srv);
 
-  srv.on("/api/hostname", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/hostname", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     srv.send(200, "application/json", nameStateJson());
   });
 
-  srv.on("/api/hostname", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/hostname", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     String name = srv.arg("plain");
     name.trim();
@@ -519,7 +520,7 @@ static void routes(WebServer &srv) {
   // checkbox: a request that arrives twice would flip twice and leave the box
   // disagreeing with the scale. The answer carries the whole card back, so
   // the page never has to work out what it now looks like.
-  srv.on("/api/mdns", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/mdns", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     String want = srv.arg("plain");
     want.trim();
@@ -532,11 +533,11 @@ static void routes(WebServer &srv) {
     srv.send(200, "application/json", nameStateJson());
   });
 
-  srv.on("/api/listlimit", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/listlimit", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     srv.send(200, "application/json", String("{\"limit\":") + spool_list_limit + "}");
   });
-  srv.on("/api/listlimit", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/listlimit", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     int v = srv.arg("plain").toInt();
     if (v < 5) v = 5;
@@ -550,11 +551,11 @@ static void routes(WebServer &srv) {
     srv.send(200, "application/json", String("{\"limit\":") + v + "}");
   });
 
-  srv.on("/api/loclimit", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/loclimit", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     srv.send(200, "application/json", String("{\"limit\":") + location_list_limit + "}");
   });
-  srv.on("/api/loclimit", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/loclimit", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     int v = srv.arg("plain").toInt();
     if (v < 5) v = 5;
@@ -567,7 +568,7 @@ static void routes(WebServer &srv) {
 
   // Applied at once: timeZoneSet() hands the string to the C library, so the
   // next line written to the log is already in the new zone. No restart.
-  srv.on("/api/timezone", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/timezone", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, "timezone")) return;
     if (!srv.hasArg("plain")) { srv.send(400, "text/plain", "no body"); return; }
     // An index into the table, so nothing that reaches setenv() comes from
@@ -589,7 +590,7 @@ static void routes(WebServer &srv) {
   // State, not a toggle, for the same reason as the two below. Takes effect on
   // the next start: the home screen and the menus read it while they are
   // built, so writing it here and rearranging nothing is the honest answer.
-  srv.on("/api/scalefitted", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/scalefitted", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     const bool on = (srv.arg("plain").toInt() != 0);
     // Same one writer as the row on the device, so the clean-up that drops the
@@ -602,7 +603,7 @@ static void routes(WebServer &srv) {
                                          : "{\"ok\":true,\"v\":0}");
   });
 
-  srv.on("/api/wakeload", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/wakeload", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     const bool on = (srv.arg("plain").toInt() != 0);
     g_wake_on_load = on;
@@ -614,7 +615,7 @@ static void routes(WebServer &srv) {
 
   // Refused while the page shows the switch locked: a request sent around it
   // would arm a PN532 whose reset wire has not been checked.
-  srv.on("/api/nfcwake", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfcwake", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     const bool on = (srv.arg("plain").toInt() != 0);
     if (on && !nfcWakeAvailable()) {
@@ -626,19 +627,19 @@ static void routes(WebServer &srv) {
                                          : "{\"ok\":true,\"v\":0}");
   });
 
-  srv.on("/api/snapmaker", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/snapmaker", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     sendTagReadMode(srv, TAG_READ_SNAPMAKER);
   });
 
-  srv.on("/api/creality", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/creality", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     sendTagReadMode(srv, TAG_READ_CREALITY);
   });
 
   // The header is redrawn from the loop (header_redraw_pending), not from
   // inside this handler.
-  srv.on("/api/batpercent", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/batpercent", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     const bool on = (srv.arg("plain").toInt() != 0);
     g_bat_percent = on;
@@ -649,7 +650,7 @@ static void routes(WebServer &srv) {
                                          : "{\"ok\":true,\"v\":0}");
   });
 
-  srv.on("/api/gain", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/gain", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     int v = srv.arg("plain").toInt();
     if (v < 100) v = 100;

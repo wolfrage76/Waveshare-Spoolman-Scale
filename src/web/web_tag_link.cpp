@@ -1,4 +1,5 @@
 #include "web/web_tag_link.h"
+#include "web/web_route.h"
 
 #include "services/tag_link.h"
 #include "services/tag_write.h"
@@ -189,7 +190,7 @@ void tagLinkRoutes(WebServer& srv) {
   // was asked, and whether a Bambu tag that does not match the spool was
   // accepted. Parked only; tagLinkTick() makes the request on the loop task
   // and refuses if a different tag lies on the reader by then.
-  srv.on("/api/tag/link", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tag/link", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     if (!srv.hasArg("plain")) { srv.send(400, "application/json", "{\"error\":\"no body\"}"); return; }
     String body = srv.arg("plain");
@@ -205,7 +206,7 @@ void tagLinkRoutes(WebServer& srv) {
 
   // "id,uid,from,fmt,force": the answer to "the tag belongs to spool #from".
   // fmt is the write that waits for it, -1 for a link alone.
-  srv.on("/api/tag/move", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tag/move", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     String p[MOVE_BODY_FIELDS];
     int fmt = -1;
@@ -219,7 +220,7 @@ void tagLinkRoutes(WebServer& srv) {
   });
 
   // "uid": the tag the page was showing. Taken off whichever spool holds it.
-  srv.on("/api/tag/unlink", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tag/unlink", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     String uid = srv.arg("plain");
     uid.trim();

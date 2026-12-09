@@ -60,6 +60,7 @@ MUST_BE_ZERO = (
     "strncpy_with_T_unterminated",
     "create_nested_object",
     "web_route_without_gate",
+    "web_route_internal",
     "scanner_unbalanced_files",
 )
 
@@ -456,7 +457,11 @@ def scan_create_nested_object(src):
 # Web routes
 # --------------------------------------------------------------------------
 
-ROUTE_RE = re.compile(r'\b\w+\s*(?:\.|->)\s*on(?:NotFound)?\s*\(')
+ROUTE_RE = re.compile(
+    r'\b\w+\s*(?:\.|->)\s*on(?:NotFound)?\s*\('
+    r'|webRoute\s*\(')
+# WebServer::on() only. onNotFound stores one callback and is not this.
+INTERNAL_ROUTE_RE = re.compile(r'\b\w+\s*(?:\.|->)\s*on\s*\(')
 LAMBDA_RE = re.compile(r'\[[^\]]*\]\s*\([^)]*\)\s*(?:mutable\s*)?(?:->\s*\w+\s*)?\{')
 GATE_RE = re.compile(r'\bweb(?:Require|Allowed)\s*\(')
 
@@ -483,6 +488,13 @@ def routes(src):
         names = src.literals_between(open_idx, close_idx)
         out.append((m.start(), names[0] if names else "(no literal path)", bodies))
     return out
+
+
+def scan_web_route_internal(src):
+    """WebServer::on() builds the handler with new, and that block stays in
+    internal RAM. webRoute() keeps the handler in PSRAM."""
+    return [(src.line_of(m.start()), m.group(0).strip())
+            for m in INTERNAL_ROUTE_RE.finditer(src.code)]
 
 
 def scan_web_route_without_gate(src):
@@ -693,6 +705,8 @@ def collect():
             stats["routes"] += len(routes(src))
             if rel not in GATE_EXEMPT:
                 add("web_route_without_gate", rel, scan_web_route_without_gate(src))
+        if rel.startswith("src/web/"):
+            add("web_route_internal", rel, scan_web_route_internal(src))
     for rel, items in sorted(scan_http_in_handler(sources).items()):
         add("http_in_handler", rel, items)
 
@@ -896,6 +910,14 @@ def selftest():
               " [&srv]() { %s });")
     check("upload, both gated", count(scan_web_route_without_gate, upload % "if (!webAllowed(GATE_MAINT)) return;"), 0)
     check("upload, chunk open", count(scan_web_route_without_gate, upload % "write();"), 1)
+    routed = 'webRoute(srv, "/api/x", HTTP_POST, [&srv]() { %s });'
+    check("webRoute gated", count(scan_web_route_without_gate,
+                                  routed % 'if (!webRequire(srv, GATE_OPEN, "x")) return;'), 0)
+    check("webRoute open", count(scan_web_route_without_gate, routed % "srv.send(200);"), 1)
+    check("direct on", count(scan_web_route_internal, 'srv.on("/x", HTTP_GET, [](){});'), 1)
+    check("webRoute is outside internal", count(scan_web_route_internal,
+                                                'webRoute(srv, "/x", HTTP_GET, [](){});'), 0)
+    check("onNotFound stays", count(scan_web_route_internal, "srv.onNotFound([](){});"), 0)
 
     # parameters
     check("six parameters", count(scan_params_over_limit, "void f(int a, int b, int c, int d, int e, int f) { }"), 1)

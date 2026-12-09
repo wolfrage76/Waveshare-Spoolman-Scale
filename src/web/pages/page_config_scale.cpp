@@ -7,6 +7,7 @@
 // mode as a choice - or says that it is set at the scale. A row the device
 // alone shows (SIDES_DEVICE: drying, which has a tab of its own) is left out.
 #include "web/pages/page_config_scale.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -342,15 +343,15 @@ static String scaleRowsJson() {
 // The settings gate, like every other route of this page: they change what
 // the scale does or read it back, none writes a tag or firmware.
 void configScaleRoutes(WebServer& srv) {
-  srv.on("/api/scalerows", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/scalerows", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     srv.send(200, "application/json", scaleRowsJson());
   });
-  srv.on("/api/bag", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/bag", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     postBag(srv);
   });
-  srv.on("/api/lumode", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/lumode", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     postLastUsed(srv);
   });

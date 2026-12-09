@@ -1,4 +1,5 @@
 #include "web/web_climate.h"
+#include "web/web_route.h"
 
 #include <esp_heap_caps.h>
 #include <math.h>
@@ -294,11 +295,11 @@ static void sendDays(WebServer &srv) {
 
 void webClimateRoutes(WebServer &srv) {
   webClimateScriptRoute(srv);
-  srv.on("/api/climate/days", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/climate/days", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_OPEN, T(STR_W_C_CLIMATE))) return;
     sendDays(srv);
   });
-  srv.on("/api/climate", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/climate", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_OPEN, T(STR_W_C_CLIMATE))) return;
     srv.send(200, "application/json", climateApiJson());
   });

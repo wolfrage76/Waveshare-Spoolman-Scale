@@ -7,6 +7,7 @@
 // page waits for the probe count to move. The device shows its own popup
 // with the verdict either way.
 #include "web/pages/page_config_nfc.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
@@ -112,11 +113,11 @@ static bool scaleBusyForProbe() {
 // GATE_CONFIG: the probe changes what the scale does at its next start and
 // writes no tag or firmware.
 void nfcResetRoutes(WebServer& srv) {
-  srv.on("/api/nfcreset", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/nfcreset", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     sendState(srv);
   });
-  srv.on("/api/nfcreset", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/nfcreset", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     if (scaleBusyForProbe()) {
       srv.send(409, "text/plain", T(STR_W_NFCRST_BUSY));

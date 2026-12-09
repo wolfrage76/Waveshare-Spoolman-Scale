@@ -2,6 +2,7 @@
 // the device address dropped the visitor straight into a file picker with no
 // way to reach anything else.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 
@@ -414,7 +415,7 @@ static void routes(WebServer &srv) {
   // Restarting is not destructive - settings live in NVS - but it is still a
   // remote action, so it sits behind a gate rather than being exposed
   // whenever the landing page is reachable.
-  srv.on("/api/restart", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/restart", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_C_DEVICE))) return;
     logSD("Reboot: requested from web UI");
     srv.send(200, "application/json", "{\"ok\":true}");
@@ -426,7 +427,7 @@ static void routes(WebServer &srv) {
   // the ADC have to wait through, so it happens when someone asks rather than
   // on every poll of the page. It runs in the loop task - the same task that
   // owns I2C_EXT - because handleOtaServerClient() is called from appLoop().
-  srv.on("/api/i2cscan", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/i2cscan", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_STATUS))) return;
     i2cScanRefresh(I2C_EXT);
     logSDf("I2C_EXT rescan: %s", i2cScanLast());
@@ -438,7 +439,7 @@ static void routes(WebServer &srv) {
 
   // Polled by the restart overlay, which needs an answer the moment the
   // device is back. Kept as JSON rather than folded into the page.
-  srv.on("/status.json", HTTP_GET, [&srv]() {
+  webRoute(srv, "/status.json", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_OPEN, T(STR_W_NAV_STATUS))) return;
     srv.send(200, "application/json", statusJson());
   });

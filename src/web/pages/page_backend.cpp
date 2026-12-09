@@ -11,6 +11,7 @@
 // reverse proxy needs, because a proxy tells its backends apart by the Host
 // header and the proxy's own IP reaches none of them.
 #include "web/web_pages.h"
+#include "web/web_route.h"
 
 #include "app/backend_switch.h"
 
@@ -604,7 +605,7 @@ static void routes(WebServer &srv) {
   // Switching the backend. Only the intent is recorded: this runs in the loop
   // task, already deep in the WebServer stack, and backendApplyMode() rebuilds
   // screens and makes requests of its own. appLoop() carries it out.
-  srv.on("/api/backend/mode", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/backend/mode", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     const long m = srv.arg("plain").toInt();
     if (m < 0 || m > 2) { srv.send(400, "text/plain", T(STR_W_ERROR)); return; }
@@ -619,7 +620,7 @@ static void routes(WebServer &srv) {
     srv.send(200, "text/plain", backendModeName((BackendMode)m));
   });
 
-  srv.on("/api/settings", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/settings", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     srv.send(200, "application/json", settingsJson());
   });
@@ -629,7 +630,7 @@ static void routes(WebServer &srv) {
   // cannot forget what a device callback does - it runs the same code.
   // Named after the settings page: the switches of its Spools & scale section
   // (page_config_scale.cpp) write here as well as the backend's own options.
-  srv.on("/api/settings", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/settings", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SETTINGS))) return;
     String body = srv.arg("plain");
     const int eq = body.indexOf('=');
@@ -660,7 +661,7 @@ static void routes(WebServer &srv) {
 
   // Whether an https backend's certificate is checked. Changes behaviour, so
   // the settings gate.
-  srv.on("/api/tls", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tls", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     const bool on = srv.arg("plain") == "1";
     backendSetTlsInsecure(on);
@@ -669,7 +670,7 @@ static void routes(WebServer &srv) {
   });
 
   // How long an https connection is kept open. Changes behaviour: settings.
-  srv.on("/api/tlskeep", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/tlskeep", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     backendSetKeepMinutes((uint8_t)srv.arg("plain").toInt());
     logSDf("Web: https keep-alive %u min", (unsigned)backendKeepMinutes());
@@ -678,7 +679,7 @@ static void routes(WebServer &srv) {
 
   // Address. Sanitised in backendSetHost(), which keeps an "https://" in
   // front: the request then goes out over TLS (services/backend_http.h).
-  srv.on("/api/host", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/host", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     String host = srv.arg("plain");
     host.trim();
@@ -703,7 +704,7 @@ static void routes(WebServer &srv) {
                String("{\"queued\":false,\"msg\":\"") + jsonEsc(T(STR_W_HOST_SAVED_ONLY)) + "\"}");
     }
   });
-  srv.on("/api/host", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/host", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     if (webJobState() == WJS_RUNNING && webJobKind() == WJ_HOST_TEST) {
       srv.send(202, "application/json", "{\"state\":\"running\"}");
@@ -746,7 +747,7 @@ static void routes(WebServer &srv) {
     srv.send(200, "application/json", "{\"state\":\"idle\"}");
   });
 
-  srv.on("/api/filaman/key", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/filaman/key", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     String key = srv.arg("plain");
     key.trim();
@@ -758,7 +759,7 @@ static void routes(WebServer &srv) {
   // An empty value is accepted and clears it, because an instance without
   // authentication needs none - unlike FilaMan, where a missing credential
   // is always a mistake.
-  srv.on("/api/bambuddy/key", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/bambuddy/key", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     String key = srv.arg("plain");
     key.trim();
@@ -779,7 +780,7 @@ static void routes(WebServer &srv) {
 
   // Body: kind, user and secret on three lines. The secret line starts with
   // "1" when a new one follows and is "0" to keep the stored one.
-  srv.on("/api/spoolman/auth", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/spoolman/auth", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     const String body = srv.arg("plain");
     const int a = body.indexOf('\n');
@@ -814,7 +815,7 @@ static void routes(WebServer &srv) {
 
   // Body: the address, then the key on a second line - "1" and a new one, or
   // "0" to keep the stored one. An empty address switches the source off.
-  srv.on("/api/ams-source", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/ams-source", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     const String body = srv.arg("plain");
     const int nl = body.indexOf('\n');
@@ -840,7 +841,7 @@ static void routes(WebServer &srv) {
     srv.send(200, "text/plain", T(STR_W_SAVED));
   });
 
-  srv.on("/api/filaman/register", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/filaman/register", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_BACKEND))) return;
     String code = srv.arg("plain");
     code.trim();

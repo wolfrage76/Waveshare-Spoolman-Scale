@@ -1,10 +1,12 @@
 #include "web/web_server.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <WebServer.h>
 #include <WiFi.h>
 
 #include "app/app_state.h"
+#include "boards/board.h"
 #include "hardware/sd_logger.h"
 #include "services/backend.h"
 #include "services/filaman_api.h"
@@ -195,6 +197,7 @@ static String frameAncestors() {
 static void serverEnsureRunning() {
   if (ota_server_running) return;
   registerRoutes();
+  BOARD_HEAP_STEP("web routes");
   // The headers webRequire() reads. Authorization is collected by the library
   // on its own; Origin has to be asked for, and asked for before begin().
   static const char *HDR_KEYS[] = { "Origin" };
@@ -202,6 +205,7 @@ static void serverEnsureRunning() {
   ota_server.begin();
   ota_server.tune();
   ota_server_running = true;
+  BOARD_HEAP_STEP("web listen");
   Serial.printf("Web server listening: http://%s/\n",
                 wifiManagerLocalIP().toString().c_str());
 }
@@ -270,7 +274,7 @@ static void registerRoutes() {
     // by-value pointer says so at the capture and leaves nothing to reason
     // about once the loop has ended.
     const WebPage *pg = WEB_PAGES[i];
-    ota_server.on(pg->path, HTTP_GET, [pg]() {
+    webRoute(ota_server, pg->path, HTTP_GET, [pg]() {
       // A page that does not apply to this device is absent, not refused:
       // there is no backend page at all on Spoolman.
       if (pg->applies && !pg->applies()) {
@@ -312,14 +316,14 @@ static void registerRoutes() {
   // NFC bus belongs to the loop task.
 
   // "Import from tag": whatever is on the reader is sent back on the next tick.
-  ota_server.on("/api/v1/rfid/scan-request", HTTP_POST, []() {
+  webRoute(ota_server, "/api/v1/rfid/scan-request", HTTP_POST, []() {
     if (!webRequire(ota_server, GATE_ALWAYS, "FilaMan")) return;
     tagScanRequest();
     ota_server.send(200, "application/json", "{\"status\":\"ok\"}");
   });
 
 
-  ota_server.on("/api/v1/rfid/write", HTTP_POST, []() {
+  webRoute(ota_server, "/api/v1/rfid/write", HTTP_POST, []() {
     if (!webRequire(ota_server, GATE_ALWAYS, "FilaMan")) return;
     JsonDocument doc;
     DeserializationError err = deserializeJson(doc, ota_server.arg("plain"));

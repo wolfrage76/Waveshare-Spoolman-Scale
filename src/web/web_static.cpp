@@ -1,4 +1,5 @@
 #include "web/web_static.h"
+#include "web/web_route.h"
 
 #include <Arduino.h>
 #include <pgmspace.h>
@@ -728,7 +729,7 @@ static const char APP_JS[] PROGMEM =
 ;
 
 void registerStaticRoutes(WebServer &srv) {
-  srv.on("/app.css", HTTP_GET, [&srv]() {
+  webRoute(srv, "/app.css", HTTP_GET, [&srv]() {
     // Immutable for a year: the URL carries the firmware version, so the
     // content behind a given URL genuinely never changes. A new firmware
     // links a new URL rather than waiting for a cache to expire.
@@ -736,7 +737,7 @@ void registerStaticRoutes(WebServer &srv) {
     srv.send_P(200, "text/css", APP_CSS);
   });
 
-  srv.on("/app.js", HTTP_GET, [&srv]() {
+  webRoute(srv, "/app.js", HTTP_GET, [&srv]() {
     srv.sendHeader("Cache-Control", "public, max-age=31536000, immutable");
     srv.send_P(200, "application/javascript", APP_JS);
   });

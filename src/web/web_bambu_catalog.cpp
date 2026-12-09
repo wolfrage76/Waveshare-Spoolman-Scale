@@ -1,4 +1,5 @@
 #include "web_bambu_catalog.h"
+#include "web/web_route.h"
 
 #include <time.h>
 
@@ -72,7 +73,7 @@ static void sendStatus(WebServer& srv, const char* error, const char* note = nul
 
 void bambuCatalogRoutes(WebServer& srv) {
   // Asking is also collecting: the page polls this until the load is done.
-  srv.on("/api/bambu/catalog", HTTP_GET, [&srv]() {
+  webRoute(srv, "/api/bambu/catalog", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     if (webJobKind() == WJ_BAMBU_CATALOG) {
       if (webJobState() == WJS_RUNNING) {
@@ -95,7 +96,7 @@ void bambuCatalogRoutes(WebServer& srv) {
   // and the tag writes sit behind. ?check=1 runs the daily check now instead:
   // with the stored ETag, so an unchanged file downloads nothing - the way
   // to test the schedule without waiting a day.
-  srv.on("/api/bambu/catalog", HTTP_POST, [&srv]() {
+  webRoute(srv, "/api/bambu/catalog", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_MAINT, T(STR_W_NAV_TAGS))) return;
     if (!wifi_ok) { sendStatus(srv, "no WiFi"); return; }
     const bool check = srv.arg("check") == "1";
