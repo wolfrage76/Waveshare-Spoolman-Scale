@@ -22,6 +22,43 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # The firmware page shows this text as the release notes. A hand-cut
+      # tag carries release-notes/<version>.md (English, then German). A -w1
+      # tag is an upstream release and takes that release's notes. Anything
+      # else stops here, before the boards build, instead of publishing an
+      # empty body.
+      - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep '#define FW_VERSION' src/app_config.h | sed 's/.*"\(.*\)"/\1/')
+          OUT=release-notes.md
+          FILE="release-notes/${VERSION}.md"
+          if [ -s "$FILE" ]; then
+            cp "$FILE" "$OUT"
+            echo "Using $FILE"
+            exit 0
+          fi
+          if [ "${{ github.ref_type }}" != "tag" ]; then
+            echo "Manual build of ${VERSION}." > "$OUT"
+            exit 0
+          fi
+          BASE=$(printf '%s' "$VERSION" | sed -n 's/^\(v.*\)-w1$/\1/p')
+          if [ -n "$BASE" ]; then
+            BODY=$(gh release view "$BASE" -R Niko11111/SpoolmanScale --json body --jq .body)
+            if [ -z "$BODY" ]; then
+              echo "::error::upstream ${BASE} has no release notes, and ${FILE} is missing"
+              exit 1
+            fi
+            {
+              echo "Fork build of upstream ${BASE} for the Waveshare ESP32-S3-Touch-LCD-7 and the Guition JC3248W535C."
+              echo
+              printf '%s\n' "$BODY"
+            } > "$OUT"
+            exit 0
+          fi
+          echo "::error::${FILE} is missing. A fork release needs that file: what changed, in English and then in German. The firmware page shows it as the release notes."
+          exit 1
       - name: Cache PlatformIO
         uses: actions/cache@v4
         with:
@@ -355,6 +392,7 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: SpoolmanScale ${{ steps.version.outputs.version }}
+          body_path: release-notes.md
           # Only internal builds carrying a beta counter are pre-releases.
           # A public tag has to become the real "latest", because the update
           # button downloads from releases/latest/download/ and that path skips

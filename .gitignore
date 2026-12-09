@@ -8,6 +8,8 @@
 !webflasher/**
 !.github/
 !.github/**
+!release-notes/
+!release-notes/**
 !scripts/
 !scripts/**
 !images/
