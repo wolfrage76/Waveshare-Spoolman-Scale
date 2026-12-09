@@ -1,27 +1,27 @@
 {
-  "stable": "v0.9.2-w2",
-  "stable_sha256": "95c13b55942907710c4c7195f2debb7a6d47d47bb3b1b0eaeb864758544554ba",
-  "prerelease": "v0.9.2-w2",
-  "prerelease_sha256": "95c13b55942907710c4c7195f2debb7a6d47d47bb3b1b0eaeb864758544554ba",
+  "stable": "v0.9.2-w3",
+  "stable_sha256": "8593e1407f4e46200445a1b32471789c0fac9dfbed1185734097233542196ec5",
+  "prerelease": "v0.9.2-w3",
+  "prerelease_sha256": "8593e1407f4e46200445a1b32471789c0fac9dfbed1185734097233542196ec5",
   "url": "https://github.com/wolfrage76/Waveshare-Spoolman-Scale/releases/latest",
-  "prerelease_size": 4195840,
+  "prerelease_size": 4194672,
   "boards": {
     "waveshare-s3-lcd7": {
-      "prerelease": "v0.9.2-w2",
-      "prerelease_sha256": "a09347b196a1c78ed74acce34f2fdab815b89ad62ac3efd2dd5ce3eaa66c4a79",
-      "prerelease_size": 4141680,
-      "stable": "v0.9.2-w2",
-      "stable_sha256": "a09347b196a1c78ed74acce34f2fdab815b89ad62ac3efd2dd5ce3eaa66c4a79",
-      "stable_size": 4141680
+      "prerelease": "v0.9.2-w3",
+      "prerelease_sha256": "d3d83c65300975ecf61a7770db12178e243a641cec25a338cde4022a3d8d78d3",
+      "prerelease_size": 4141312,
+      "stable": "v0.9.2-w3",
+      "stable_sha256": "d3d83c65300975ecf61a7770db12178e243a641cec25a338cde4022a3d8d78d3",
+      "stable_size": 4141312
     },
     "guition-jc3248w535c": {
-      "prerelease": "v0.9.2-w2",
-      "prerelease_sha256": "92b3d6cb3b9ad7d201aca353235234eacf92ecfdc68987159a9d16bac080fe47",
-      "prerelease_size": 4174192,
-      "stable": "v0.9.2-w2",
-      "stable_sha256": "92b3d6cb3b9ad7d201aca353235234eacf92ecfdc68987159a9d16bac080fe47",
-      "stable_size": 4174192
+      "prerelease": "v0.9.2-w3",
+      "prerelease_sha256": "abb69cf346c63087eb7cc00e6c40db7a1ae06af4d295bac23a9171197af9d6fb",
+      "prerelease_size": 4173184,
+      "stable": "v0.9.2-w3",
+      "stable_sha256": "abb69cf346c63087eb7cc00e6c40db7a1ae06af4d295bac23a9171197af9d6fb",
+      "stable_size": 4173184
     }
   },
-  "stable_size": 4195840
+  "stable_size": 4194672
 }
