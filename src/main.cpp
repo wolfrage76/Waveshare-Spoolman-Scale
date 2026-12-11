@@ -1,7 +1,7 @@
 // ============================================================
 //  SpoolmanScale – Bambu NFC Tag Reader & Decoder
 //  Boards:  WT32-SC01 Plus (ESP32-S3), and those under src/boards/
-//  Version: v0.9.2-w3
+//  Version: v0.9.3-w1
 //
 //  Reads Bambu Lab MIFARE Classic tags, derives keys via KDF
 //  (HKDF/SHA256, master key from Bambu-Research-Group/RFID-Tag-Guide),
